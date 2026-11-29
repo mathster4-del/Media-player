@@ -35,24 +35,25 @@ jobs:
 
       - name: Generate temporary CI release keystore
         env:
-          CI_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_store_pass' }}
-          CI_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'omniplay_ci_key_pass' }}
+          CI_KEYSTORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_pass_2026' }}
         run: |
+          rm -f "$GITHUB_WORKSPACE/my-upload-key.jks"
           keytool -genkeypair -v \
+            -storetype PKCS12 \
             -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \
             -alias upload \
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
-            -storepass "$CI_STORE_PASSWORD" \
-            -keypass "$CI_KEY_PASSWORD" \
+            -storepass "$CI_KEYSTORE_PASSWORD" \
+            -keypass "$CI_KEYSTORE_PASSWORD" \
             -dname "CN=OmniPlay, OU=Media, O=Garvit Gupta, L=IN, S=IN, C=IN"
 
       - name: Build Signed Release APKs (Universal + ABI Splits)
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_store_pass' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'omniplay_ci_key_pass' }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_pass_2026' }}
+          KEY_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_pass_2026' }}
         run: ./gradlew :app:assembleRelease -PenableAbiSplits=true --no-daemon --stacktrace
 
       - name: Verify All APKs Are Strictly Under 18 MB
