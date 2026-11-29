@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Deep obsidian cinema background -->
+    <path android:pathData="M0,0 L320,0 L320,180 L0,180 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="320"
+                android:endY="180"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FF0D1019" android:offset="0.0" />
+                <item android:color="#FF151927" android:offset="0.6" />
+                <item android:color="#FF090B10" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ambient accent rings -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M108,90 m-54,0 a54,54 0 1,0 108,0 a54,54 0 1,0 -108,0"
+        android:strokeColor="#22F59E0B"
+        android:strokeWidth="2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M108,90 m-40,0 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0"
+        android:strokeColor="#3322D3EE"
+        android:strokeWidth="2" />
+
+    <!-- Layered prism play emblem -->
+    <path
+        android:fillColor="#FF22D3EE"
+        android:pathData="M96,62 L144,92 L96,122 Z" />
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M88,56 L138,88 L88,120 Z" />
+    <path
+        android:fillColor="#FF0D1019"
+        android:pathData="M98,74 L120,88 L98,102 Z" />
+
+    <!-- Accent horizontal signal bars on right -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M168,72 L262,72 L262,80 L168,80 Z" />
+    <path
+        android:fillColor="#FF22D3EE"
+        android:pathData="M168,90 L238,90 L238,96 L168,96 Z" />
+    <path
+        android:fillColor="#66F4F5F8"
+        android:pathData="M168,106 L216,106 L216,111 L168,111 Z" />
+</vector>

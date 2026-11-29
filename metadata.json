@@ -1,0 +1,8 @@
+{
+  "name": "OmniPlay",
+  "description": "Lightweight universal video and audio player built with AndroidX Media3, FFmpeg audio decoding, gesture controls, PiP, USB & local storage browsing, and background audio playback. Made by Garvit Gupta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

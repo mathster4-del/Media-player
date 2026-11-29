@@ -1,0 +1,102 @@
+name: Build & Verify OmniPlay APK (< 18 MB)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Compile Signed Release APKs & Verify Size
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle (works even without committed gradle-wrapper.jar)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Bootstrap Gradle Wrapper if missing
+        run: |
+          if [ ! -f "./gradlew" ] || [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            echo "Generating Gradle wrapper files..."
+            gradle wrapper --gradle-version 9.3.1
+          fi
+          chmod +x ./gradlew
+
+      - name: Generate temporary CI release keystore
+        env:
+          CI_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_store_pass' }}
+          CI_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'omniplay_ci_key_pass' }}
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/my-upload-key.jks" \
+            -alias upload \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$CI_STORE_PASSWORD" \
+            -keypass "$CI_KEY_PASSWORD" \
+            -dname "CN=OmniPlay, OU=Media, O=Garvit Gupta, L=IN, S=IN, C=IN"
+
+      - name: Build Signed Release APKs (Universal + ABI Splits)
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'omniplay_ci_store_pass' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'omniplay_ci_key_pass' }}
+        run: ./gradlew :app:assembleRelease -PenableAbiSplits=true --no-daemon --stacktrace
+
+      - name: Verify All APKs Are Strictly Under 18 MB
+        run: |
+          MAX_BYTES=$((18 * 1024 * 1024))
+          APK_DIR="app/build/outputs/apk/release"
+          FOUND=0
+          FAILED=0
+
+          echo "=============================================="
+          echo " OmniPlay Release APK Size Report (Limit: 18 MB)"
+          echo "=============================================="
+
+          for apk in "$APK_DIR"/*.apk; do
+            if [ -f "$apk" ]; then
+              FOUND=$((FOUND + 1))
+              SIZE_BYTES=$(stat -c%s "$apk")
+              SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / (1024 * 1024) }")
+              NAME=$(basename "$apk")
+              if [ "$SIZE_BYTES" -lt "$MAX_BYTES" ]; then
+                echo "PASS: $NAME -> ${SIZE_MB} MB (${SIZE_BYTES} bytes)"
+              else
+                echo "FAIL: $NAME -> ${SIZE_MB} MB exceeds 18.00 MB limit!"
+                FAILED=1
+              fi
+            fi
+          done
+
+          if [ "$FOUND" -eq 0 ]; then
+            echo "ERROR: No release APKs found in $APK_DIR"
+            exit 1
+          fi
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "ERROR: One or more APKs exceeded the strict 18 MB ceiling."
+            exit 1
+          fi
+
+          echo "All $FOUND APK artifact(s) verified strictly under 18 MB!"
+
+      - name: Upload Release APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: omniplay-release-apks
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
